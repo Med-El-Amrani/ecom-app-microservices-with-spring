@@ -1,0 +1,19 @@
+server:
+  port: 8081
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/catalog_db
+    username: postgres
+    password: postgres123
+    driver-class-name: org.postgresql.Driver
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/ecommerce
+
+info:
+  app:
+    name: catalog-service
+    description: E-commerce catalog microservice
+    version: 1.0.0
