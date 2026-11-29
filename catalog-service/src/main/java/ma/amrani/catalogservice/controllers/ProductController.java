@@ -1,11 +1,16 @@
 package ma.amrani.catalogservice.controllers;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import ma.amrani.catalogservice.dtos.ProductRequest;
 import ma.amrani.catalogservice.dtos.ProductResponse;
+import ma.amrani.catalogservice.entities.Product;
 import ma.amrani.catalogservice.services.ProductService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -25,8 +30,13 @@ public class ProductController {
         return productService.getProducts(search, pageable);
     }
 
-    // GET /products/iphone-15
-    @GetMapping("/{slug}")
+    @GetMapping("/{id}")
+    public ProductResponse getProductById(@PathVariable UUID id){
+        return productService.getProductById(id);
+    }
+
+    // GET /products/slug/iphone-15
+    @GetMapping("/slug/{slug}")
     public ProductResponse getProductBySlug(
             @PathVariable String slug
     ){
@@ -39,4 +49,11 @@ public class ProductController {
         productService.deactivateProduct(id);
     }
 
+    @PostMapping
+    public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request){
+        ProductResponse product =  productService.addProduct(request);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(product);
+    }
 }

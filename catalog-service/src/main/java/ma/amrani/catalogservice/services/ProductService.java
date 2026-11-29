@@ -1,15 +1,19 @@
 package ma.amrani.catalogservice.services;
 
 import lombok.RequiredArgsConstructor;
+import ma.amrani.catalogservice.dtos.ProductRequest;
 import ma.amrani.catalogservice.dtos.ProductResponse;
-import ma.amrani.catalogservice.entities.Product;
+import ma.amrani.catalogservice.entities.*;
 import ma.amrani.catalogservice.mappers.ProductMapper;
+import ma.amrani.catalogservice.repositories.BrandRepository;
+import ma.amrani.catalogservice.repositories.CategoryRepository;
 import ma.amrani.catalogservice.repositories.ProductRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -17,6 +21,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final BrandRepository brandRepository;
     private final ProductMapper productMapper;
 
     public Page<ProductResponse> getProducts(String search, Pageable pageable){
@@ -43,5 +49,57 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product Not Found: " + id));
         product.setActive(false);
+    }
+
+    @Transactional
+    public ProductResponse addProduct(ProductRequest request){
+        Category category = categoryRepository.findById(request.categoryId()).orElseThrow(
+                () -> new ProductNotFoundException("Category Not Found: " + request.categoryId())
+        );
+
+        Brand brand = brandRepository.findById(request.brandId()).orElseThrow(
+                () -> new ProductNotFoundException("Brand Not Found: " + request.brandId())
+        );
+
+        Product product = new Product();
+        product.setName(request.name());
+        product.setDescription(request.description());
+        product.setSlug(request.slug());
+        product.setActive(request.active());
+        product.setCategory(category);
+        product.setBrand(brand);
+
+        if(request.images() != null){
+            request.images().forEach(
+                    imageRequest -> {
+                        ProductImage image = new ProductImage();
+                        image.setUrl(imageRequest.url());
+                        image.setPosition(imageRequest.position());
+                        product.addImage(image);
+                    }
+            );
+        }
+
+        if(request.variants() != null){
+            request.variants().forEach(
+                    variantRequest -> {
+                        ProductVariant variant = new ProductVariant();
+                        variant.setSku(variantRequest.sku());
+                        variant.setPrice(variantRequest.price());
+                        variant.setCurrency(variantRequest.currency());
+                        variant.setAttributes(variantRequest.attributes());
+                        product.addVariant(variant);
+                    }
+            );
+        }
+        Product savedProduct = productRepository.save(product);
+        return productMapper.toResponse(savedProduct);
+    }
+
+    public ProductResponse getProductById(UUID id) {
+        Product product = productRepository.findById(id).orElseThrow(
+                () -> new ProductNotFoundException("Product Not Found: " + id)
+        );
+        return productMapper.toResponse(product);
     }
 }
