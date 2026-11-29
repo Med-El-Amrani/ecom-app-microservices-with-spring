@@ -22,7 +22,10 @@ public class BrandService {
         return brandRepository.save(brand);
     }
 
-    public Page<Brand> getBrands(Pageable pageable) {
+    public Page<Brand> getBrands(String search, Pageable pageable) {
+        if (search != null && !search.isBlank()) {
+            return brandRepository.findByNameContainingIgnoreCase(search, pageable);
+        }
         return brandRepository.findAll(pageable);
     }
 }

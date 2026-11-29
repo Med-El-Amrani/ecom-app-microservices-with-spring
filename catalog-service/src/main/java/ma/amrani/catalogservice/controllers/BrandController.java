@@ -19,8 +19,10 @@ public class BrandController {
     private final BrandService brandService;
 
     @GetMapping
-    public Page<Brand> getBrands(@PageableDefault(size=10) Pageable pageable){
-        return brandService.getBrands(pageable);
+    public Page<Brand> getBrands(
+            @RequestParam(required = false) String search,
+            @PageableDefault(size=10) Pageable pageable){
+        return brandService.getBrands(search, pageable);
     }
 
     @PostMapping
