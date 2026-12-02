@@ -20,6 +20,7 @@ public record CatalogProductResponse(
             String sku,
             BigDecimal price,
             String currency,
+            Integer stock,
             Map<String, String> attributes
     ) {}
 

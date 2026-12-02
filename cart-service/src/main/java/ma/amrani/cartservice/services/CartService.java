@@ -25,7 +25,6 @@ public class CartService {
     private final CatalogClient catalogClient;
     private final CartMapper cartMapper;
 
-    @Transactional(readOnly = true)
     public CartResponse getCart(String customerId){
         Cart cart = cartRepository.findWithItemsByCustomerId(customerId)
                 .orElseGet(() -> cartRepository.save(new Cart(customerId)));
@@ -42,12 +41,23 @@ public class CartService {
                         "Variant not found for this product"
                 ));
 
+        int currentQty = 0;
         Cart cart = getOrCreateCart(customerId);
 
         CartItem existingItem = cart.getItems().stream()
                 .filter(item -> item.getVariantId().equals(variant.id()))
                 .findFirst()
                 .orElse(null);
+
+        if (existingItem != null) {
+            currentQty = existingItem.getQuantity();
+        }
+        if (variant.stock() < currentQty + request.quantity()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Not enough stock. Available: " + (variant.stock() - currentQty)
+            );
+        }
 
         if(existingItem != null){
             existingItem.incrementQuantity(request.quantity());
