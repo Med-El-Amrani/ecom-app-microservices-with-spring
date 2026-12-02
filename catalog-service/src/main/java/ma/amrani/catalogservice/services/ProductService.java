@@ -3,11 +3,13 @@ package ma.amrani.catalogservice.services;
 import lombok.RequiredArgsConstructor;
 import ma.amrani.catalogservice.dtos.ProductRequest;
 import ma.amrani.catalogservice.dtos.ProductResponse;
+import ma.amrani.catalogservice.dtos.UpdateStockRequest;
 import ma.amrani.catalogservice.entities.*;
 import ma.amrani.catalogservice.mappers.ProductMapper;
 import ma.amrani.catalogservice.repositories.BrandRepository;
 import ma.amrani.catalogservice.repositories.CategoryRepository;
 import ma.amrani.catalogservice.repositories.ProductRepository;
+import ma.amrani.catalogservice.repositories.ProductVariantRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProductService {
     private final ProductRepository productRepository;
+    private final ProductVariantRepository productVariantRepository;
     private final CategoryRepository categoryRepository;
     private final BrandRepository brandRepository;
     private final ProductMapper productMapper;
@@ -54,11 +57,11 @@ public class ProductService {
     @Transactional
     public ProductResponse addProduct(ProductRequest request){
         Category category = categoryRepository.findById(request.categoryId()).orElseThrow(
-                () -> new ProductNotFoundException("Category Not Found: " + request.categoryId())
+                () -> new CategoryNotFoundException("Category Not Found: " + request.categoryId())
         );
 
         Brand brand = brandRepository.findById(request.brandId()).orElseThrow(
-                () -> new ProductNotFoundException("Brand Not Found: " + request.brandId())
+                () -> new BrandNotFoundException("Brand Not Found: " + request.brandId())
         );
 
         Product product = new Product();
@@ -87,6 +90,7 @@ public class ProductService {
                         variant.setSku(variantRequest.sku());
                         variant.setPrice(variantRequest.price());
                         variant.setCurrency(variantRequest.currency());
+                        variant.setStock(variantRequest.stock());
                         variant.setAttributes(variantRequest.attributes());
                         product.addVariant(variant);
                     }
@@ -101,5 +105,19 @@ public class ProductService {
                 () -> new ProductNotFoundException("Product Not Found: " + id)
         );
         return productMapper.toResponse(product);
+    }
+
+    @Transactional
+    public ProductResponse updateVariantStock(UUID productId, UUID variantId, UpdateStockRequest request) {
+        productRepository.findById(productId)
+                .orElseThrow(() -> new ProductNotFoundException("Product Not Found: " + productId));
+
+        ProductVariant variant = productVariantRepository.findByIdAndProductId(variantId, productId)
+                .orElseThrow(() -> new ProductNotFoundException("Variant Not Found: " + variantId));
+
+        variant.setStock(request.stock());
+        productVariantRepository.save(variant);
+
+        return productMapper.toResponse(variant.getProduct());
     }
 }

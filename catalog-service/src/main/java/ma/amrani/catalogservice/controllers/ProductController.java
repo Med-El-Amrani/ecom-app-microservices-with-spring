@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import ma.amrani.catalogservice.dtos.ProductRequest;
 import ma.amrani.catalogservice.dtos.ProductResponse;
-import ma.amrani.catalogservice.entities.Product;
+import ma.amrani.catalogservice.dtos.UpdateStockRequest;
 import ma.amrani.catalogservice.services.ProductService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,5 +55,14 @@ public class ProductController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(product);
+    }
+
+    // PATCH /products/{productId}/variants/{variantId}/stock
+    @PatchMapping("/{productId}/variants/{variantId}/stock")
+    public ProductResponse updateVariantStock(
+            @PathVariable UUID productId,
+            @PathVariable UUID variantId,
+            @Valid @RequestBody UpdateStockRequest request) {
+        return productService.updateVariantStock(productId, variantId, request);
     }
 }

@@ -14,6 +14,7 @@ public class ProductMapper {
                         v.getSku(),
                         v.getPrice(),
                         v.getCurrency(),
+                        v.getStock(),
                         v.getAttributes()
                 ))
                 .toList();
@@ -22,7 +23,7 @@ public class ProductMapper {
                 .map(v -> new ProductResponse.ImageResponse(
                         v.getId(),
                         v.getUrl(),
-                        v.getPosition()
+                        v.getPosition() != null ? v.getPosition() : 0
                 )).toList();
 
         return new ProductResponse(

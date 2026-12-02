@@ -27,6 +27,9 @@ public class ProductVariant {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private Integer stock = 0;
+
     @Column(nullable = false, length = 3)
     private String currency = "MAD";
 

@@ -25,6 +25,7 @@ public record ProductRequest(
         @NotBlank String sku,
         @NotNull @DecimalMin("0.01") BigDecimal price,
         @NotBlank String currency,
+        @NotNull @PositiveOrZero int stock,
         Map<String, String> attributes
     ) {}
 

@@ -18,8 +18,8 @@ public class ProductImage {
     @Column(nullable = false)
     private String url;
 
-    @Column(nullable = false)
-    private int position;
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private Integer position = 0;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name ="product_id", nullable = false)

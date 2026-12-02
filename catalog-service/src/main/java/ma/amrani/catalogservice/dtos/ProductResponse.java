@@ -20,6 +20,7 @@ public record ProductResponse(
             String sku,
             BigDecimal price,
             String currency,
+            Integer stock,
             Map<String, String> attributes
     ) {}
 
