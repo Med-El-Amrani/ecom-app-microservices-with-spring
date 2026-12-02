@@ -1,0 +1,66 @@
+<div class="page">
+  <h1>Mon panier</h1>
+
+  @if (loading()) {
+    <p class="status">Chargement...</p>
+  } @else if (error()) {
+    <p class="status error">{{ error() }}</p>
+  } @else if (cartService.cart(); as cart) {
+
+    @if (cart.items.length === 0) {
+      <div class="empty">
+        <p>Votre panier est vide.</p>
+        <a routerLink="/products" class="btn-primary">Continuer mes achats</a>
+      </div>
+    } @else {
+      <div class="cart-layout">
+
+        <section class="cart-items">
+          @for (item of cart.items; track item.variantId) {
+            <div class="cart-item">
+              <div class="item-info">
+                <span class="item-name">{{ item.productName }}</span>
+                <span class="item-sku">SKU: {{ item.sku }}</span>
+              </div>
+
+              <div class="item-qty">
+                <button (click)="updateQuantity(item.variantId, item.quantity - 1)">−</button>
+                <span>{{ item.quantity }}</span>
+                <button (click)="updateQuantity(item.variantId, item.quantity + 1)">+</button>
+              </div>
+
+              <div class="item-price">
+                {{ item.unitPrice | number:'1.2-2' }} {{ item.currency }}
+              </div>
+
+              <div class="item-subtotal">
+                {{ item.subtotal | number:'1.2-2' }} {{ item.currency }}
+              </div>
+
+              <button class="btn-remove" (click)="removeItem(item.variantId)">✕</button>
+            </div>
+          }
+
+          <div class="cart-actions">
+            <button class="btn-outline" (click)="clear()">Vider le panier</button>
+          </div>
+        </section>
+
+        <aside class="cart-summary">
+          <h2>Récapitulatif</h2>
+          <div class="summary-row">
+            <span>Articles ({{ cart.totalItems }})</span>
+            <span>{{ cart.totalPrice | number:'1.2-2' }} EUR</span>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span>{{ cart.totalPrice | number:'1.2-2' }} EUR</span>
+          </div>
+          <button class="btn-checkout btn-primary">Passer la commande</button>
+          <a routerLink="/products" class="btn-continue">← Continuer mes achats</a>
+        </aside>
+
+      </div>
+    }
+  }
+</div>

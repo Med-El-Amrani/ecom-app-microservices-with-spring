@@ -1,0 +1,61 @@
+header {
+  background: var(--color-primary);
+  color: #fff;
+  height: var(--header-height);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+
+  nav {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+
+    a {
+      color: rgba(255,255,255,0.85);
+      font-weight: 500;
+      transition: color 0.15s;
+
+      &:hover { color: #fff; }
+    }
+
+    .cart-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .cart-badge {
+      background: var(--color-accent);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    span {
+      margin-left: auto;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.875rem;
+    }
+
+    button {
+      background: var(--color-accent);
+      color: #fff;
+      padding: 0.4rem 1rem;
+      font-size: 0.875rem;
+    }
+  }
+}

@@ -1,0 +1,87 @@
+@if (loading()) {
+  <p class="status">Loading product details...</p>
+} @else if (errorMessage()) {
+  <p class="status error">{{ errorMessage() }}</p>
+} @else if (product(); as p) {
+
+  <div class="page">
+    <a class="back-link" routerLink="/products">← Back to products</a>
+
+    <div class="product-layout">
+
+      <section class="product-images">
+        @if (p.images.length > 0) {
+          <img [src]="p.images[0].url" [alt]="p.name" class="main-image">
+          @if (p.images.length > 1) {
+            <div class="thumbnails">
+              @for (image of p.images; track image.id) {
+                <img [src]="image.url" [alt]="p.name" class="thumb">
+              }
+            </div>
+          }
+        } @else {
+          <div class="no-image">No image available</div>
+        }
+      </section>
+
+      <section class="product-info">
+        <div class="breadcrumb">{{ p.brand }} · {{ p.category }}</div>
+        <h1>{{ p.name }}</h1>
+        <p class="description">{{ p.description }}</p>
+
+        <div class="variants-section">
+          <h3>Select a variant</h3>
+
+          <div class="variant-list">
+            @for (variant of p.variants; track variant.id) {
+              <button
+                class="variant-card"
+                [class.selected]="selectedVariant()?.id === variant.id"
+                [class.out-of-stock]="variant.stock === 0"
+                [disabled]="variant.stock === 0"
+                (click)="selectVariant(variant)"
+              >
+                <div class="variant-attrs">
+                  @for (attr of variant.attributes | keyvalue; track attr.key) {
+                    <span class="attr-chip">
+                      <span class="attr-key">{{ attr.key }}</span>
+                      {{ attr.value }}
+                    </span>
+                  }
+                </div>
+                <div class="variant-price">
+                  {{ variant.price | number:'1.2-2' }} {{ variant.currency }}
+                </div>
+                @if (variant.stock === 0) {
+                  <div class="stock-badge out">Out of stock</div>
+                } @else if (variant.stock <= 5) {
+                  <div class="stock-badge low">Only {{ variant.stock }} left</div>
+                }
+              </button>
+            } @empty {
+              <p class="muted">No variants available.</p>
+            }
+          </div>
+        </div>
+
+        @if (selectedVariant(); as v) {
+          <div class="selected-summary">
+            <div class="selected-price">
+              {{ v.price | number:'1.2-2' }} {{ v.currency }}
+            </div>
+            <span class="sku">SKU: {{ v.sku }}</span>
+
+            <button class="btn-add-cart" (click)="addToCart()" [disabled]="addingToCart()">
+              {{ addingToCart() ? 'Ajout...' : 'Ajouter au panier' }}
+            </button>
+          </div>
+        }
+
+        @if (successMessage()) {
+          <p class="success-msg">✓ {{ successMessage() }}</p>
+        }
+      </section>
+
+    </div>
+  </div>
+}

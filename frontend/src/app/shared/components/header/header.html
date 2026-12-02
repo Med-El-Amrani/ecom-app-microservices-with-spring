@@ -1,0 +1,18 @@
+<header>
+  <nav>
+    <a routerLink="/products">Shop</a>
+
+    @if (auth.loggedIn()) {
+      <a routerLink="/cart" class="cart-link">
+        Panier
+        @if (cart.totalItems() > 0) {
+          <span class="cart-badge">{{ cart.totalItems() }}</span>
+        }
+      </a>
+      <span>{{ auth.username }}</span>
+      <button (click)="auth.logout()">Logout</button>
+    } @else {
+      <button (click)="auth.login()">Login</button>
+    }
+  </nav>
+</header>

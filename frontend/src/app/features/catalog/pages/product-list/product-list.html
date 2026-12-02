@@ -1,0 +1,11 @@
+@if (loading()) {
+  <p class="status">Loading products...</p>
+} @else if (errorMessage()) {
+  <p class="status error">{{ errorMessage() }}</p>
+} @else {
+  <div class="grid">
+    @for (product of products(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  </div>
+}
