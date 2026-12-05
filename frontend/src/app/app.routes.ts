@@ -22,6 +22,20 @@ export const routes: Routes = [
         .then(m => m.Cart)
   },
   {
+    path: 'orders/confirmation',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/pages/order-confirmation/order-confirmation')
+        .then(m => m.OrderConfirmation)
+  },
+  {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/pages/order-list/order-list')
+        .then(m => m.OrderList)
+  },
+  {
     path: '',
     redirectTo: 'products',
     pathMatch: 'full'

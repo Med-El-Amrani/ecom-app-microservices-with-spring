@@ -9,6 +9,7 @@
           <span class="cart-badge">{{ cart.totalItems() }}</span>
         }
       </a>
+      <a routerLink="/orders">Mes commandes</a>
       <span>{{ auth.username }}</span>
       <button (click)="auth.logout()">Logout</button>
     } @else {
