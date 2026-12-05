@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import ma.amrani.catalogservice.dtos.ProductRequest;
 import ma.amrani.catalogservice.dtos.ProductResponse;
+import ma.amrani.catalogservice.dtos.ProductUpdateRequest;
 import ma.amrani.catalogservice.dtos.UpdateStockRequest;
 import ma.amrani.catalogservice.services.ProductService;
 import org.springframework.data.domain.Page;
@@ -28,6 +29,25 @@ public class ProductController {
             @PageableDefault(size = 12, sort = "createdAt") Pageable pageable
             ){
         return productService.getProducts(search, pageable);
+    }
+
+    @GetMapping("/brand/{id}")
+    public Page<ProductResponse> getProductsByBrand(@PathVariable Long id,
+                                                    @PageableDefault(size=20) Pageable pageable){
+        return productService.getProductsByBrandId(id, pageable);
+    }
+
+    @GetMapping("/category/{id}")
+    public Page<ProductResponse> getProductsByCategory(@PathVariable Long id,
+                                                       @PageableDefault(size=20) Pageable pageable){
+        return productService.getProductsByCategoryId(id, pageable);
+    }
+
+    @GetMapping("/category/{categoryId}/brand/{brandId}")
+    public Page<ProductResponse> getProductsByCategoryAndBrand(@PathVariable Long categoryId,
+                                                               @PathVariable Long brandId,
+                                                               @PageableDefault(size=20) Pageable pageable){
+        return productService.getProductsByCategoryIdAndBrandId(categoryId, brandId, pageable);
     }
 
     @GetMapping("/{id}")
@@ -64,5 +84,10 @@ public class ProductController {
             @PathVariable UUID variantId,
             @Valid @RequestBody UpdateStockRequest request) {
         return productService.updateVariantStock(productId, variantId, request);
+    }
+
+    @PutMapping("/{id}")
+    public ProductResponse updateProduct(@PathVariable UUID id, @Valid @RequestBody ProductUpdateRequest request){
+            return productService.updateProduct(id, request);
     }
 }
