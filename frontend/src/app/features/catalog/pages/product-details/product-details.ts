@@ -4,6 +4,7 @@ import {ProductService} from '../../services/product';
 import {Product, Variant} from '../../models/product.model';
 import { DecimalPipe, KeyValuePipe } from '@angular/common';
 import {CartService} from '../../../cart/services/cart';
+import {CategoryService} from '../../services/category-service';
 
 @Component({
   imports: [KeyValuePipe, DecimalPipe, RouterLink],
