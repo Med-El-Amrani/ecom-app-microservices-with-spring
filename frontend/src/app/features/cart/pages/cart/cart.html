@@ -3,8 +3,6 @@
 
   @if (loading()) {
     <p class="status">Chargement...</p>
-  } @else if (error()) {
-    <p class="status error">{{ error() }}</p>
   } @else if (cartService.cart(); as cart) {
 
     @if (cart.items.length === 0) {
@@ -56,11 +54,76 @@
             <span>Total</span>
             <span>{{ cart.totalPrice | number:'1.2-2' }} EUR</span>
           </div>
-          <button class="btn-checkout btn-primary">Passer la commande</button>
+          <button
+            class="btn-checkout btn-primary"
+            (click)="checkout()">
+            Passer la commande
+          </button>
+
+          @if (showAddressForm()) {
+
+            <div class="shipping-section">
+              <h3>Adresse de livraison</h3>
+              <!-- Existing address -->
+              @if (currentAddress(); as address) {
+                <div class="address-option">
+                  <label>
+                    <input
+                      type="radio"
+                      name="address"
+                      [checked]="selectedAddress() === 'current'"
+                      (change)="selectedAddress.set('current')">
+
+                    Utiliser mon adresse actuelle
+                  </label>
+                  <div class="address-details">
+                    <p>{{ address.fullName }}</p>
+                    <p>{{ address.street }}</p>
+                    <p>{{ address.city }}, {{ address.postalCode }}</p>
+                    <p>{{ address.country }}</p>
+                    <p>{{ address.phone }}</p>
+                  </div>
+                </div>
+              }
+
+              <!-- New address -->
+              <div class="address-option">
+                <label>
+                  <input
+                    type="radio"
+                    name="address"
+                    [checked]="selectedAddress() === 'new'"
+                    (change)="selectedAddress.set('new')">
+                  Utiliser une autre adresse
+                </label>
+              </div>
+
+              @if (selectedAddress() === 'new') {
+                <form [formGroup]="addressForm">
+                  <input formControlName="fullName" placeholder="Nom complet">
+                  <input formControlName="phone" placeholder="Téléphone">
+                  <input formControlName="street" placeholder="Adresse">
+                  <input formControlName="city" placeholder="Ville">
+                  <input formControlName="postalCode" placeholder="Code postal">
+                  <input formControlName="country" placeholder="Pays">
+                </form>
+              }
+
+              <button
+                class="btn-primary"
+                (click)="confirmOrder()">
+                Confirmer la commande
+              </button>
+
+            </div>
+          }
           <a routerLink="/products" class="btn-continue">← Continuer mes achats</a>
         </aside>
 
       </div>
     }
+  }
+  @if (error()) {
+  <p class="status error">{{ error() }}</p>
   }
 </div>
