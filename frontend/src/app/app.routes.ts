@@ -36,6 +36,13 @@ export const routes: Routes = [
         .then(m => m.OrderList)
   },
   {
+    path: 'user',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/users/pages/user-profile/user-profile')
+        .then(m => m.UserProfile)
+  },
+  {
     path: '',
     redirectTo: 'products',
     pathMatch: 'full'

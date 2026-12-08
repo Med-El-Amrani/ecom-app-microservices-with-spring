@@ -10,7 +10,7 @@
         }
       </a>
       <a routerLink="/orders">Mes commandes</a>
-      <span>{{ auth.username }}</span>
+      <a routerLink="/user" class="userName">{{ auth.username }}</a>
       <button (click)="auth.logout()">Logout</button>
     } @else {
       <button (click)="auth.login()">Login</button>
